@@ -28,6 +28,12 @@ namespace FineUI.Core.AppBox
         {
             base.OnModelCreating(modelBuilder);
 
+            // MariaDB 下统一使用 utf8mb4 及不区分大小写的排序规则，行为与 SQL Server 默认排序规则保持一致
+            if (Database.IsMySql())
+            {
+                modelBuilder.UseCollation("utf8mb4_general_ci");
+            }
+
             // https://docs.microsoft.com/en-us/ef/core/modeling/relationships
             // 多对多：不支持没有实体类来表示联接表的多对多关系。
             //modelBuilder.Entity<RoleUser>()

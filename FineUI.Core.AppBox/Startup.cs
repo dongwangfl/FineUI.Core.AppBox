@@ -51,9 +51,22 @@ namespace FineUI.Core.AppBox
             services.AddRazorPages().AddNewtonsoftJson().AddRazorRuntimeCompilation();
 
 
-            // 设置数据库连接字符串（目前仅在 SQL Server 下测试通过）
+            // 数据库连接字符串名称（在 appsettings.json 的 ConnectionStrings 节中定义）：
+            // "SQLServer" 使用 SQL Server，"MariaDB" 使用 MariaDB 10.11.19
+            string connectionStringName = "MariaDB";
+            string connectionString = Configuration.GetConnectionString(connectionStringName);
+
             services.AddDbContext<AppBoxContext>(options =>
-                options.UseSqlServer(Configuration.GetConnectionString("SQLServer")));
+            {
+                if (connectionStringName == "MariaDB")
+                {
+                    options.UseMySql(connectionString, new MariaDbServerVersion(new Version(10, 11, 19)));
+                }
+                else
+                {
+                    options.UseSqlServer(connectionString);
+                }
+            });
         }
 
         // 运行时调用此方法；在这里配置 HTTP 请求管道。

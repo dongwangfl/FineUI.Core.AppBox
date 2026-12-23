@@ -10,7 +10,6 @@ namespace FineUI.Core.AppBox.Pages.Admin
 		protected FineUI.Core.Button btnClose;
 		protected FineUI.Core.Button btnSaveClose;
 		protected FineUI.Core.SimpleForm SimpleForm1;
-		protected FineUI.Core.HiddenField hfUserID;
 		protected FineUI.Core.TextBox tbxPassword;
 		protected FineUI.Core.TextBox tbxConfirmPassword;
 	}
