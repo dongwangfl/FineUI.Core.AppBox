@@ -1,0 +1,76 @@
+﻿@page
+@model FineUI.Core.Workflow.Pages.Flow.StepEditModel
+@{
+    Layout = "_LayoutFrame";
+    ViewData["Title"] = "审批步骤";
+}
+
+@section body {
+
+    <f:Panel ID="Panel1" ShowBorder="false" ShowHeader="false" IsViewPort="true" BodyPadding="10" Layout="Fit">
+        <Toolbars>
+            <f:Toolbar ID="Toolbar1">
+                <Items>
+                    <f:Button ID="btnClose" Icon="SystemClose" Text="关闭" ClickHandler="onCloseActiveWindowClick"></f:Button>
+                    <f:ToolbarSeparator></f:ToolbarSeparator>
+                    <f:Button ID="btnSave" Icon="SystemSave" Text="保存步骤" OnClick="btnSave_Click" _ValidateForms="SimpleForm1"></f:Button>
+                </Items>
+            </f:Toolbar>
+        </Toolbars>
+        <Items>
+            <f:SimpleForm ID="SimpleForm1" ShowBorder="true" ShowBorderShadow="true" ShowHeader="false" BodyPadding="10" AutoScroll="true"
+                LabelWidth="100">
+                <Items>
+                    <f:TextBox ID="tbxName" Label="步骤名称" Required="true" ShowRedStar="true"></f:TextBox>
+                    <f:DropDownList ID="ddlApproverType" Label="审批人类型" OnSelectedIndexChanged="ddlApproverType_SelectedIndexChanged">
+                        <Items>
+                            <f:ListItem Text="按角色（角色下的所有启用用户）" Value="1"></f:ListItem>
+                            <f:ListItem Text="指定人员" Value="2"></f:ListItem>
+                        </Items>
+                    </f:DropDownList>
+                    <f:DropDownList ID="ddlRoles" Label="审批角色" EnableMultiSelect="true" MultiSelectMode="Tags" AutoShowClearIcon="true">
+                    </f:DropDownList>
+                    <f:DropDownList ID="ddlUsers" Label="指定人员" EnableMultiSelect="true" MultiSelectMode="Tags" AutoShowClearIcon="true">
+                    </f:DropDownList>
+                    <f:DropDownList ID="ddlApproveMode" Label="审批方式">
+                        <Items>
+                            <f:ListItem Text="或签（任意一人通过即可）" Value="1"></f:ListItem>
+                            <f:ListItem Text="会签（需要全部通过）" Value="2"></f:ListItem>
+                        </Items>
+                    </f:DropDownList>
+                    <f:DropDownList ID="ddlParameterCount" Label="进入条件" OnSelectedIndexChanged="ddlParameterCount_SelectedIndexChanged">
+                        <Items>
+                            <f:ListItem Text="无条件（总是执行本步骤）" Value="0"></f:ListItem>
+                            <f:ListItem Text="使用参数1（与 0 比较）" Value="1"></f:ListItem>
+                            <f:ListItem Text="使用参数1、参数2（两者比较）" Value="2"></f:ListItem>
+                        </Items>
+                    </f:DropDownList>
+                    <f:DropDownList ID="ddlConditionOperator" Label="比较操作符">
+                        <Items>
+                            <f:ListItem Text="无" Value="0"></f:ListItem>
+                            <f:ListItem Text="大于" Value="1"></f:ListItem>
+                            <f:ListItem Text="大于等于" Value="2"></f:ListItem>
+                            <f:ListItem Text="等于" Value="3"></f:ListItem>
+                            <f:ListItem Text="小于等于" Value="4"></f:ListItem>
+                            <f:ListItem Text="小于" Value="5"></f:ListItem>
+                            <f:ListItem Text="不等于" Value="6"></f:ListItem>
+                        </Items>
+                    </f:DropDownList>
+                    <f:Label ID="labParameterHint" Label="参数说明"></f:Label>
+                    <f:DropDownList ID="ddlDeptConditionType" Label="按部门条件">
+                        <Items>
+                            <f:ListItem Text="无（不限制部门）" Value="0"></f:ListItem>
+                            <f:ListItem Text="与（= 指定部门 且 = 发起人部门）" Value="1"></f:ListItem>
+                            <f:ListItem Text="或（= 指定部门 或 = 发起人部门）" Value="2"></f:ListItem>
+                            <f:ListItem Text="非（≠ 指定部门 且 ≠ 发起人部门）" Value="3"></f:ListItem>
+                        </Items>
+                    </f:DropDownList>
+                    <f:DropDownList ID="ddlDeptConditionDept" Label="指定部门">
+                    </f:DropDownList>
+                    <f:TextArea ID="tbxRemark" Label="备注" MinHeight="60"></f:TextArea>
+                </Items>
+            </f:SimpleForm>
+        </Items>
+    </f:Panel>
+
+}

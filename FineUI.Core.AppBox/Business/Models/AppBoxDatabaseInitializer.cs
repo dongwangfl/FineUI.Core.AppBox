@@ -3,6 +3,8 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Web;
 
+using Microsoft.EntityFrameworkCore;
+
 
 namespace FineUI.Core.AppBox
 {
@@ -14,26 +16,110 @@ namespace FineUI.Core.AppBox
             context.Database.EnsureCreated();
 
             // 已经初始化
-            if (context.Users.Any())
+            if (!context.Users.Any())
+            {
+                GetConfigs().ForEach(c => context.Configs.Add(c));
+                GetDepts().ForEach(d => context.Depts.Add(d));
+                GetUsers().ForEach(u => context.Users.Add(u));
+
+                GetRoles().ForEach(r => context.Roles.Add(r));
+                GetPowers().ForEach(p => context.Powers.Add(p));
+                GetTitles().ForEach(t => context.Titles.Add(t));
+
+                // 添加菜单时设置ViewPower对象，所以需要先保存到数据库
+                context.SaveChanges();
+
+                GetMenus(context).ForEach(m => context.Menus.Add(m));
+
+                context.SaveChanges();
+            }
+
+            // 工作流模块的权限、菜单与演示角色：缺则补，已存在则跳过（兼容初始化过的数据库）
+            EnsureWorkflowModule(context);
+        }
+
+        #region 工作流模块种子
+
+        /// <summary>
+        /// 工作流模块的菜单与权限。工作流是可剥离的独立模块，这段代码是 AppBox 侧的挂载点，
+        /// 剥离模块时删除本方法（以及 Initialize 中的调用）即可。
+        /// </summary>
+        private static void EnsureWorkflowModule(AppBoxContext context)
+        {
+            Power taskPower = EnsurePower(context, "WorkflowTaskView", "工作流", "浏览工作流任务");
+            Power flowPower = EnsurePower(context, "WorkflowFlowView", "工作流", "管理工作流流程");
+
+            // 示例流程中「系统管理员」角色即审批人，确保 admin 属于该角色（角色成员可在角色用户管理中调整）
+            Role adminRole = context.Roles.FirstOrDefault(r => r.Name == "系统管理员");
+            User admin = context.Users.Include(u => u.Roles).FirstOrDefault(u => u.Name == "admin");
+            if (adminRole != null && admin != null && (admin.Roles == null || !admin.Roles.Any(r => r.ID == adminRole.ID)))
+            {
+                if (admin.Roles == null)
+                {
+                    admin.Roles = new List<Role>();
+                }
+                admin.Roles.Add(adminRole);
+                context.SaveChanges();
+            }
+
+            // 顶级菜单
+            Menu root = context.Menus.FirstOrDefault(m => m.Name == "工作流" && m.ParentID == null);
+            if (root == null)
+            {
+                root = new Menu
+                {
+                    Name = "工作流",
+                    SortIndex = 15,
+                    Remark = "顶级菜单",
+                    ImageUrl = "~/res/icon/cog.png"
+                };
+                context.Menus.Add(root);
+                context.SaveChanges();
+            }
+
+            EnsureMenu(context, root, "工作流首页", 10, "~/Workflow/Index", taskPower);
+            EnsureMenu(context, root, "新建任务", 20, "~/Workflow/Tasks/New", taskPower);
+            EnsureMenu(context, root, "我的任务", 30, "~/Workflow/Tasks/MyTasks", taskPower);
+            EnsureMenu(context, root, "我发起的", 40, "~/Workflow/Tasks/MyInitiated", taskPower);
+            EnsureMenu(context, root, "任务查询", 50, "~/Workflow/Tasks/Query", taskPower);
+            EnsureMenu(context, root, "流程管理", 60, "~/Workflow/Flow", flowPower);
+
+            context.SaveChanges();
+        }
+
+        private static Power EnsurePower(AppBoxContext context, string name, string groupName, string title)
+        {
+            Power power = context.Powers.FirstOrDefault(p => p.Name == name);
+            if (power == null)
+            {
+                power = new Power { Name = name, GroupName = groupName, Title = title };
+                context.Powers.Add(power);
+                context.SaveChanges();
+            }
+            return power;
+        }
+
+        private static void EnsureMenu(AppBoxContext context, Menu parent, string name, int sortIndex, string navigateUrl, Power viewPower)
+        {
+            bool exists = context.Menus.Any(m => m.Name == name && m.ParentID == parent.ID);
+            if (exists)
             {
                 return;
             }
 
-            GetConfigs().ForEach(c => context.Configs.Add(c));
-            GetDepts().ForEach(d => context.Depts.Add(d));
-            GetUsers().ForEach(u => context.Users.Add(u));
-
-            GetRoles().ForEach(r => context.Roles.Add(r));
-            GetPowers().ForEach(p => context.Powers.Add(p));
-            GetTitles().ForEach(t => context.Titles.Add(t));
-
-            // 添加菜单时设置ViewPower对象，所以需要先保存到数据库
-            context.SaveChanges();
-
-            GetMenus(context).ForEach(m => context.Menus.Add(m));
-
-            context.SaveChanges();
+            context.Menus.Add(new Menu
+            {
+                Name = name,
+                SortIndex = sortIndex,
+                Remark = "二级菜单",
+                NavigateUrl = navigateUrl,
+                ImageUrl = "~/res/icon/tag_blue.png",
+                ParentID = parent.ID,
+                ViewPowerID = viewPower == null ? (int?)null : viewPower.ID
+            });
         }
+
+        #endregion
 
         private static List<Menu> GetMenus(AppBoxContext context)
         {

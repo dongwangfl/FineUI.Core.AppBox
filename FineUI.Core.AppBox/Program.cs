@@ -3,6 +3,8 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
 
+using FineUI.Core.Workflow;
+
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
@@ -38,6 +40,18 @@ namespace FineUI.Core.AppBox
                 {
                     var logger = services.GetRequiredService<ILogger<Program>>();
                     logger.LogError(ex, "创建数据库时发生错误！");
+                }
+
+                // 工作流模块使用独立的数据库，单独初始化（建表 + 示例流程）
+                try
+                {
+                    var workflowContext = services.GetRequiredService<WorkflowDbContext>();
+                    WorkflowDbInitializer.Initialize(workflowContext);
+                }
+                catch (Exception ex)
+                {
+                    var logger = services.GetRequiredService<ILogger<Program>>();
+                    logger.LogError(ex, "创建工作流数据库时发生错误！");
                 }
             }
         }

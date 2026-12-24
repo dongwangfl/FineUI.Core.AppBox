@@ -1,0 +1,31 @@
+<Project Sdk="Microsoft.NET.Sdk.Razor">
+
+	<!--
+		工作流审批模块：Razor 类库（RCL）。
+		- 页面位于 Pages/Workflow/**，URL 前缀为 /Workflow/...
+		- 自带独立的 WorkflowDbContext 与业务服务，不依赖宿主项目的用户表
+		- 用户、角色通过 IWorkflowUserDirectory 由宿主项目提供（当前由 AppBox 实现）
+		- 剥离时：从宿主移除本项目引用、删除本文件夹、移除宿主中的菜单/权限种子即可
+	-->
+	<PropertyGroup>
+		<TargetFramework>net10.0</TargetFramework>
+		<RootNamespace>FineUI.Core.Workflow</RootNamespace>
+		<AssemblyName>FineUI.Core.Workflow</AssemblyName>
+		<ImplicitUsings>disable</ImplicitUsings>
+		<Nullable>disable</Nullable>
+		<AddRazorSupportForMvc>true</AddRazorSupportForMvc>
+		<RunAnalyzersDuringBuild>false</RunAnalyzersDuringBuild>
+		<RunAnalyzersDuringLiveAnalysis>false</RunAnalyzersDuringLiveAnalysis>
+	</PropertyGroup>
+
+	<ItemGroup>
+		<FrameworkReference Include="Microsoft.AspNetCore.App" />
+	</ItemGroup>
+
+	<ItemGroup>
+		<PackageReference Include="Microsoft.EntityFrameworkCore" Version="9.0.23" />
+		<PackageReference Include="Microsoft.EntityFrameworkCore.SqlServer" Version="9.0.23" />
+		<PackageReference Include="Pomelo.EntityFrameworkCore.MySql" Version="9.0.0" />
+	</ItemGroup>
+
+</Project>

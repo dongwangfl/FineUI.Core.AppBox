@@ -4,6 +4,7 @@ using System.Linq;
 using System.Threading.Tasks;
 
 using FineUI.Core;
+using FineUI.Core.Workflow;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Hosting;
@@ -52,8 +53,13 @@ namespace FineUI.Core.AppBox
 
 
             // 数据库连接字符串名称（在 appsettings.json 的 ConnectionStrings 节中定义）：
-            // "SQLServer" 使用 SQL Server，"MariaDB" 使用 MariaDB 10.11.19
-            string connectionStringName = "MariaDB";
+            // "SQLServer" 使用 SQL Server，"MariaDB" 使用 MariaDB 10.11.19。
+            // 也可以通过配置/环境变量 ConnectionStringName 覆盖，切换数据库时无需改代码。
+            string connectionStringName = Configuration["ConnectionStringName"];
+            if (string.IsNullOrWhiteSpace(connectionStringName))
+            {
+                connectionStringName = "MariaDB";
+            }
             string connectionString = Configuration.GetConnectionString(connectionStringName);
 
             services.AddDbContext<AppBoxContext>(options =>
@@ -67,6 +73,11 @@ namespace FineUI.Core.AppBox
                     options.UseSqlServer(connectionString);
                 }
             });
+
+            // 工作流审批模块：独立数据库（Workflow:ConnectionName），独立服务；
+            // 用户、角色由 AppBox 的用户目录适配器提供，模块内不保存用户数据。
+            services.AddWorkflowModule(Configuration);
+            services.AddScoped<IWorkflowUserDirectory, AppBoxWorkflowUserDirectory>();
         }
 
         // 运行时调用此方法；在这里配置 HTTP 请求管道。

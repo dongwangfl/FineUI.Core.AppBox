@@ -1,0 +1,38 @@
+﻿@page
+@model FineUI.Core.Workflow.Pages.Tasks.NewModel
+@{
+    ViewData["Title"] = "新建任务";
+}
+
+@section body {
+
+    <f:Panel ID="Panel1" ShowBorder="false" ShowHeader="false" IsViewPort="true" BodyPadding="20" Layout="Fit">
+        <Items>
+            <f:Panel ID="Panel2" ShowBorder="false" ShowHeader="false" Layout="VBox">
+                <Items>
+                    <f:SimpleForm ID="SimpleForm1" ShowBorder="true" ShowBorderShadow="true" ShowHeader="true" Title="新建审批任务" BodyPadding="10"
+                        LabelWidth="100">
+                        <Items>
+                            <f:DropDownList ID="ddlDefinition" Label="审批流程" Required="true" ShowRedStar="true"
+                                OnSelectedIndexChanged="ddlDefinition_SelectedIndexChanged">
+                            </f:DropDownList>
+                            <f:TextBox ID="tbxTitle" Label="任务标题" Required="true" ShowRedStar="true">
+                            </f:TextBox>
+                            <f:TextBox ID="tbxParameter1" Label="参数1"></f:TextBox>
+                            <f:TextBox ID="tbxParameter2" Label="参数2"></f:TextBox>
+                            <f:TextArea ID="tbxContent" Label="任务内容" MinHeight="180">
+                            </f:TextArea>
+                        </Items>
+                    </f:SimpleForm>
+                    <f:Panel ID="Panel3" ShowBorder="false" ShowHeader="false" BodyPadding="10 0">
+                        <Items>
+                            <f:Button ID="btnSubmit" Icon="Add" Text="提交审批" OnClick="btnSubmit_Click" _ValidateForms="SimpleForm1">
+                            </f:Button>
+                        </Items>
+                    </f:Panel>
+                </Items>
+            </f:Panel>
+        </Items>
+    </f:Panel>
+
+}

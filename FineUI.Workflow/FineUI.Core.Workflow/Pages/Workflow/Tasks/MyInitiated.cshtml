@@ -1,0 +1,49 @@
+﻿@page
+@model FineUI.Core.Workflow.Pages.Tasks.MyInitiatedModel
+@{
+    ViewData["Title"] = "我发起的";
+}
+
+@section body {
+
+    <f:Panel ID="Panel1" ShowBorder="false" ShowHeader="false" IsViewPort="true" BodyPadding="20" Layout="VBox">
+        <Items>
+            <f:Grid ID="Grid1" BoxFlex="1" ShowBorder="true" ShowBorderShadow="true" ShowHeader="true" Title="我发起的审批" DataIDField="ID"
+                DataTextField="Title" EnableCheckBoxSelect="false" AllowSorting="false" SortField="CreatedAt" SortDirection="DESC" AllowPaging="true"
+                IsDatabasePaging="true" OnPageIndexChanged="Grid1_PageIndexChanged">
+                <Columns>
+                    <f:RowNumberField EnablePagingNumber="true"></f:RowNumberField>
+                    <f:RenderField For="Instances.First().Title" ExpandUnusedSpace="true"></f:RenderField>
+                    <f:RenderField For="Instances.First().DefinitionName" Width="130"></f:RenderField>
+                    <f:RenderField For="Instances.First().StatusText" Width="90"></f:RenderField>
+                    <f:RenderField For="Instances.First().CurrentStepName" Width="130"></f:RenderField>
+                    <f:RenderField For="Instances.First().CreatedAtText" Width="140"></f:RenderField>
+                    <f:RenderField For="Instances.First().FinishedAtText" Width="140"></f:RenderField>
+                    <f:RenderField ColumnID="Actions" EnableColumnHide="false" EnableHeaderMenu="false" Width="100">
+                        <Commands>
+                            <f:Command CommandName="Detail" Icon="Find" ToolTip="查看详情" WindowID="Window1" WindowTitle="审批详情"
+                                WindowIFrameUrlFormatString="@Url.Content("~/Workflow/Tasks/Detail?id={0}")" _WindowIFrameUrlFields="ID" />
+                            <f:Command CommandName="Cancel" Icon="Delete" ToolTip="撤销" OnClick="Grid1_Cancel" ConfirmText="确定撤销该审批吗？"
+                                ConfirmTarget="Top" />
+                        </Commands>
+                    </f:RenderField>
+                </Columns>
+                <PageItems>
+                    <f:ToolbarText Text="每页记录数："></f:ToolbarText>
+                    <f:DropDownList ID="ddlGridPageSize" Width="80" OnSelectedIndexChanged="ddlGridPageSize_SelectedIndexChanged">
+                        <Items>
+                            <f:ListItem Text="10" Value="10"></f:ListItem>
+                            <f:ListItem Text="20" Value="20"></f:ListItem>
+                            <f:ListItem Text="50" Value="50"></f:ListItem>
+                        </Items>
+                    </f:DropDownList>
+                </PageItems>
+            </f:Grid>
+        </Items>
+    </f:Panel>
+
+    <f:Window ID="Window1" IsModal="true" Hidden="true" Target="Top" EnableResize="true" EnableMaximize="true" EnableIFrame="true" Width="860"
+        Height="620" OnClose="Window1_Close">
+    </f:Window>
+
+}
