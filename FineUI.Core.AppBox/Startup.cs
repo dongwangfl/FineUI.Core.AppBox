@@ -55,7 +55,7 @@ namespace FineUI.Core.AppBox
             // 数据库连接字符串名称（在 appsettings.json 的 ConnectionStrings 节中定义）：
             // "SQLServer" 使用 SQL Server，"MariaDB" 使用 MariaDB 10.11.19。
             // 也可以通过配置/环境变量 ConnectionStringName 覆盖，切换数据库时无需改代码。
-            string connectionStringName = Configuration["ConnectionStringName"];
+            string connectionStringName = Configuration["AppBox:ConnectionName"];
             if (string.IsNullOrWhiteSpace(connectionStringName))
             {
                 connectionStringName = "MariaDB";
